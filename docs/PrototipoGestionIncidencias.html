@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gestión de Incidencias</title>
+<meta name="claude:search" content="Prototipo interactivo de una aplicación de escritorio para gestionar incidencias, al estilo de JavaFX. Permite añadir, consultar, editar, ordenar por fecha, filtrar, buscar, limpiar resueltas y borrar incidencias, con un icono de papelera para restaurarlas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f4f2;--fg:#1c2430;--mut:#5b6573;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1f1f;--fg:#eeeeee;--mut:#aaaaaa}}
+:root[data-theme="dark"]{--bg:#1f1f1f;--fg:#eeeeee;--mut:#aaaaaa}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.hint{font-size:13px;color:var(--mut);margin:0 0 10px}
+.scroll{overflow-x:auto}
+.win{position:relative;width:1200px;height:720px;background:#DCE6F1;color:#1c2430;border:1px solid #8a94a3;border-radius:6px;display:flex;flex-direction:column;overflow:hidden;font-size:15px}
+.tb{background:#f2f2f2;border-bottom:1px solid #c9c9c9;padding:6px 10px;font-size:12px;color:#444;display:flex;justify-content:space-between;align-items:center;flex:none}
+.tb button{border:0;background:none;font-size:14px;cursor:pointer;color:#444;padding:0 4px}
+.body{flex:1;min-height:0;padding:24px 43px 20px;display:flex;flex-direction:column;gap:22px}
+.row{display:flex;align-items:center;gap:14px}
+h1{margin:0;font-size:30px;font-weight:700;color:#1c2430;white-space:nowrap}
+.sp{flex:1}
+input,select,textarea{font:inherit;font-size:14px;color:#1c2430;background:#fff;border:1px solid #1c2430;border-radius:0;padding:5px 10px;box-sizing:border-box}
+input,select{height:32px}
+button.b{font:inherit;font-size:16px;color:#1c2430;background:#fff;border:1px solid #1c2430;border-radius:0;cursor:pointer;padding:0 12px;height:42px;text-align:left}
+button.b:hover{background:#eef2f8}
+.dlg button.b{border-radius:4px;height:30px;font-size:14px;text-align:center;border-color:#9aa5b5;background:#f4f4f4}
+.hd select{width:212px}
+.sr{position:relative;width:228px}
+.sr input{width:100%;padding-right:34px}
+.sr svg{position:absolute;right:9px;top:8px;pointer-events:none}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 212px;column-gap:58px;row-gap:22px}
+#qn{height:54px;font-size:19px;border-width:1.5px}
+#add{height:54px;font-size:19px;width:212px}
+#lst{height:343px;border:2px solid #000;background:repeating-linear-gradient(#fff 0 44px,#e4e4e4 44px 49px);overflow-y:auto;box-sizing:border-box}
+.it{height:44px;margin-bottom:5px;padding:0 18px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:19px}
+.it.on{background:#3b7dd8;color:#fff}
+.dt{margin-left:auto;font-size:14px;color:#5b6573}
+.it.on .dt{color:#dbe7fb}
+.col{display:flex;flex-direction:column;justify-content:space-around;height:343px}
+.col button.b{width:195px}
+.bot{display:flex;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(2,250px);gap:29px 50px}
+.card{background:#fff;border:1px solid #000;padding:0 12px;height:42px;display:flex;align-items:center;font-size:16px}
+.card i{flex:1}
+#nt{margin-left:118px;font-size:34px;padding:4px 14px;border:1.5px solid transparent;max-width:520px}
+#nt.show{font-size:20px;font-weight:700}
+#nt.err{font-size:20px;font-weight:700;background:#FF746D;border-color:#d62b22}
+.trash{position:absolute;right:26px;bottom:14px;width:48px;height:58px;background:none;border:0;cursor:pointer;color:#000;padding:0}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ov.open{display:flex}
+.dlg{width:900px;max-width:100%;background:#E8EDF5;color:#1c2430;border:1px solid #8a94a3;border-radius:6px;overflow:hidden}
+.dlg .body{padding:24px;gap:14px}
+.dlg .btns{display:flex;justify-content:flex-end;gap:10px}
+.dlg .btns .b{width:90px;padding:0}
+.lbl{font-weight:500;font-size:16px}
+.inf{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;font-size:16px;overflow-wrap:anywhere}
+.inf b{font-weight:700}
+</style>
+</head>
+<body>
+<p class="hint">Prototipo interactivo: selecciona una incidencia y usa los botones, o escribe un nombre y pulsa «Añadir incidencia».</p>
+<div class="scroll">
+<div class="win">
+  <div class="tb"><span>Gestión de Incidencias</span></div>
+  <div class="body">
+    <div class="row hd">
+      <h1>Gestión Incidencias</h1><div class="sp"></div>
+      <select id="so"><option value="d">Ordenar por fecha</option><option value="n">Más recientes primero</option><option value="a">Más antiguas primero</option></select>
+      <select id="fl"><option value="Todas">Filtrar por estado</option><option>Abierta</option><option>En proceso</option><option>Resuelta</option></select>
+      <div class="sr"><input id="q" placeholder="Buscar incidencia"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg></div>
+    </div>
+    <div class="main">
+      <input id="qn" placeholder="Nombre incidencia">
+      <button class="b" id="add">Añadir incidencia</button>
+      <div id="lst"></div>
+      <div class="col">
+        <button class="b" id="bc">Consultar datos</button>
+        <button class="b" id="bs">Editar incidencia</button>
+        <button class="b" id="bl">Limpiar resueltas</button>
+        <button class="b" id="be">Eliminar incidencia</button>
+      </div>
+    </div>
+    <div class="bot">
+      <div class="grid">
+        <div class="card"><span>Incidencias totales:</span><i></i><span id="c0">0</span></div>
+        <div class="card"><span>Incidencias abiertas:</span><i></i><span id="c3">0</span></div>
+        <div class="card"><span>Incidencias resueltas:</span><i></i><span id="c2">0</span></div>
+        <div class="card"><span>Incidencias en proceso:</span><i></i><span id="c1">0</span></div>
+      </div>
+      <div id="nt">Notificaciones!</div>
+    </div>
+  </div>
+  <button class="trash" id="bt" aria-label="Papelera"><svg width="46" height="56" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h20M8 6V3h8v3M4 6l1.2 19h13.6L20 6M9.5 10v11M14.5 10v11"/></svg></button>
+</div>
+</div>
+
+<div class="ov" id="ovn"><div class="dlg">
+  <div class="tb"><span id="nti">Nueva incidencia</span><button data-x aria-label="Cerrar">✕</button></div>
+  <div class="body">
+    <div class="row" style="flex-wrap:wrap">
+      <span class="lbl">Nombre de la incidencia:</span>
+      <input id="nn" style="width:500px;max-width:100%;border-color:#9aa5b5">
+      <select id="ne" style="border-color:#9aa5b5"><option>Abierta</option><option>En proceso</option><option>Resuelta</option></select>
+    </div>
+    <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start">
+      <span class="lbl">Descripción de la incidencia:</span>
+      <textarea id="nd" rows="10" style="width:100%;resize:vertical;border-color:#9aa5b5"></textarea>
+    </div>
+    <div class="btns"><button class="b" id="ok1">Añadir</button><button class="b" data-x>Cancelar</button></div>
+  </div>
+</div></div>
+
+<div class="ov" id="ovt"><div class="dlg">
+  <div class="tb"><span>Papelera</span><button data-x aria-label="Cerrar">✕</button></div>
+  <div class="body"><div id="tl" style="background:#fff;border:1px solid #9aa5b5;min-height:160px;max-height:300px;overflow-y:auto"></div>
+  <div class="btns"><button class="b" id="rs">Restaurar</button><button class="b" id="vt" style="width:140px">Vaciar papelera</button><button class="b" data-x>Cerrar</button></div></div>
+</div></div>
+
+<div class="ov" id="ovi"><div class="dlg">
+  <div class="tb"><span>Información de la incidencia</span><button data-x aria-label="Cerrar">✕</button></div>
+  <div class="body">
+    <div class="inf"><b>Nombre:</b><span id="in"></span><b>Descripción:</b><span id="id"></span><b>Estado:</b><span id="ie"></span></div>
+  </div>
+</div></div>
+
+<script>
+var L=[{id:1,t:Date.parse("2026-12-10"),n:"Fallo en el login",d:"Los usuarios no pueden iniciar sesión desde la aplicación móvil.",e:"Abierta"},{id:2,t:Date.parse("2026-12-12"),n:"Error en informes",d:"El informe mensual muestra totales incorrectos.",e:"En proceso"},{id:3,t:Date.parse("2026-12-13"),n:"Impresora sin conexión",d:"La impresora de la planta 2 no responde en la red.",e:"Resuelta"}],nid=4,sel=null,tm,R=[],ed=null,ts=null;
+function $(i){return document.getElementById(i)}
+function fd(t){return new Date(t).toLocaleDateString("es-ES")}
+function msg(t,err){var n=$("nt");n.textContent=t;n.className=err?"err":"show";clearTimeout(tm);tm=setTimeout(function(){n.className="";n.textContent="Notificaciones!"},3500)}
+function row(x,on,fn,date){var d=document.createElement("div");d.className="it"+(on?" on":"");var s=document.createElement("b");s.textContent="["+x.e+"]";d.appendChild(s);d.appendChild(document.createTextNode(" "+x.n));if(date){var m=document.createElement("span");m.className="dt";m.textContent=fd(x.t);d.appendChild(m)}d.onclick=fn;return d}
+function render(){
+  var f=$("fl").value,q=$("q").value.trim().toLowerCase(),box=$("lst"),o=$("so").value;box.textContent="";
+  L.filter(function(x){return(f==="Todas"||x.e===f)&&x.n.toLowerCase().indexOf(q)>-1}).sort(function(a,b){return o==="a"?a.t-b.t:b.t-a.t}).forEach(function(x){
+    box.appendChild(row(x,x.id===sel,function(){sel=x.id;render()},true))});
+  function c(e){return L.filter(function(x){return x.e===e}).length}
+  $("c0").textContent=L.length;$("c1").textContent=c("En proceso");$("c2").textContent=c("Resuelta");$("c3").textContent=c("Abierta")}
+function cur(){var x=L.filter(function(i){return i.id===sel})[0];if(!x)msg("Selecciona una incidencia",1);return x}
+function open(i){$(i).classList.add("open")}
+function closeAll(){["ovn","ovt","ovi"].forEach(function(i){$(i).classList.remove("open")})}
+document.querySelectorAll("[data-x]").forEach(function(b){b.onclick=closeAll});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll()});
+$("fl").onchange=render;$("so").onchange=render;$("q").oninput=render;
+$("add").onclick=function(){ed=null;$("nti").textContent="Nueva incidencia";$("ok1").textContent="Añadir";$("nn").value=$("qn").value;$("ne").value="Abierta";$("nd").value="";open("ovn")};
+$("ok1").onclick=function(){var n=$("nn").value.trim();closeAll();
+  if(!n){msg("Error: el nombre no puede estar vacío",1);return}
+  var d=$("nd").value.trim()||"Sin descripción";
+  if(ed){ed.n=n;ed.d=d;ed.e=$("ne").value;render();msg("Incidencia actualizada");return}
+  L.push({id:nid++,t:Date.now(),n:n,d:d,e:$("ne").value});$("qn").value="";render();msg("Incidencia añadida")};
+$("bc").onclick=function(){var x=cur();if(!x)return;$("in").textContent=x.n;$("id").textContent=x.d;$("ie").textContent=x.e;open("ovi")};
+$("bs").onclick=function(){var x=cur();if(!x)return;ed=x;$("nti").textContent="Editar incidencia";$("ok1").textContent="Guardar";$("nn").value=x.n;$("nd").value=x.d;$("ne").value=x.e;open("ovn")};
+$("bl").onclick=function(){var n=L.length;L=L.filter(function(x){return x.e!=="Resuelta"});if(!L.some(function(x){return x.id===sel}))sel=null;render();msg(n===L.length?"No hay incidencias resueltas":"Incidencias resueltas eliminadas",n===L.length)};
+$("be").onclick=function(){var x=cur();if(!x)return;R.push(x);L=L.filter(function(i){return i.id!==x.id});sel=null;render();msg("Incidencia movida a la papelera")};
+function rtl(){var b=$("tl");b.textContent="";if(!R.length){b.textContent="La papelera está vacía.";b.style.padding="12px";return}b.style.padding="0";R.forEach(function(x){b.appendChild(row(x,x.id===ts,function(){ts=x.id;rtl()},false))})}
+$("bt").onclick=function(){ts=null;rtl();open("ovt")};
+$("rs").onclick=function(){var x=R.filter(function(i){return i.id===ts})[0];if(!x)return;R=R.filter(function(i){return i!==x});L.push(x);ts=null;rtl();render()};
+$("vt").onclick=function(){R=[];ts=null;rtl()};
+render();
+</script>
+</body>
+</html>
