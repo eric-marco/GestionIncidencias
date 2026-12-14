@@ -1,0 +1,13 @@
+- Ampliar el espacio de los elementos
+- Hacer mas grande la zona principal de añadir la incidencia
+- Hacer mas grande y claro el texto de las incidencias y poner en negrita el estado
+- Añadir ordenar por fecha
+- Añadir un elemento papelera
+- Hacer mas grande la ventana
+- Cambiar la acción de cambiar estado a editar incidencia.
+
+------- Segunda parte -------
+
+- Marcar resuelta
+- Prioridad
+-
