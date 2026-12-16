@@ -42,6 +42,8 @@ public class App extends Application {
     // Lista de incidencias y botones de acción
     private TableView<Incidencia> listaIncidencias;
     private ObservableList<Incidencia> incidencias;
+    private TableView<Incidencia> listaBorrados;
+    private ObservableList<Incidencia> borrados;
     private Button consultarDatos;
     private Button editarIncidencia;
     private Button limpiarResueltas;
@@ -119,9 +121,11 @@ public class App extends Application {
         incidencias.add(new Incidencia("Error al iniciar sesión", "No se puede inicar seisón por motivos deconocidos",
                 "Abierta", "Alta", LocalDate.of(2024, 6, 1)));
         incidencias.add(new Incidencia("No carga la página principal",
-                "La página principal del programa no carga y no sabemos por qué", "En proceso", "Media", LocalDate.of(2025, 11, 1)));
+                "La página principal del programa no carga y no sabemos por qué", "En proceso", "Media",
+                LocalDate.of(2025, 11, 1)));
         incidencias.add(
-                new Incidencia("Error al guardar", "Al guardar aparecía una ventana de error", "Resuelta", "Baja", LocalDate.of(2023, 11, 30)));
+                new Incidencia("Error al guardar", "Al guardar aparecía una ventana de error", "Resuelta", "Baja",
+                        LocalDate.of(2023, 11, 30)));
 
         listaIncidencias = new TableView<>(incidencias);
         listaIncidencias.setStyle("-fx-font-size: 18px;");
@@ -182,6 +186,8 @@ public class App extends Application {
 
         marcarResueltas.setOnAction(
                 e -> marcarResuelta(listaIncidencias.getSelectionModel().getSelectedIndex()));
+
+        papelera.setOnAction(e -> papelera(new Stage()));
 
         for (Button b : new Button[] { consultarDatos, editarIncidencia, limpiarResueltas, eliminarIncidencia,
                 marcarResueltas, papelera }) {
@@ -389,6 +395,7 @@ public class App extends Application {
 
         }
         if (llegada == 2 || confirmar) {
+            borrados.add(incidencias.get(ind));
             incidencias.remove(ind);
             listaIncidencias.setItems(incidencias);
             mostrarMensaje("Se ha borrado la incidencia");
@@ -565,6 +572,20 @@ public class App extends Application {
         }
         actualizarContadores();
         listaIncidencias.refresh();
+    }
+
+    // ==================================PAPELERA================================
+
+    private void papelera(Stage stage) {
+        listaBorrados.setItems(borrados);
+        Button vaciarPapelera = new Button("Vaciar");
+        Button eliminar1 = new Button("Eliminar incidencia");
+        Button restaurarTodo = new Button("Restaurar todas");
+        Button restaurar1 = new Button("Restaurar incidencia");
+        Button salir = new Button("Salir");
+        VBox botonesPapelera = new VBox(
+                vaciarPapelera, eliminar1, restaurarTodo, restaurar1, salir);
+        HBox papelera = new HBox(5, listaBorrados, botonesPapelera);
     }
 
     // ======================= MENSAJES Y CONTADORES =======================
