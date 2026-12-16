@@ -526,13 +526,14 @@ public class App extends Application {
 
     private void marcarResuelta(int i) {
         if (i < 0) {
-            mostrarError("Selecciona una incidencia\n para poder marcarla como resuelta.");
+            mostrarError("Selecciona una incidencia para poder marcarla como resuelta.");
         } else {
             incidencias.get(i).setEstado("Resuelta");
             listaIncidencias.setItems(incidencias);
-            mostrarMensaje("Se ha marcado la incidencia\n" + "como resuelta.");
+            mostrarMensaje("Se ha marcado la incidencia como resuelta.");
         }
         actualizarContadores();
+        listaIncidencias.refresh();
     }
 
     // ======================= MENSAJES Y CONTADORES =======================
