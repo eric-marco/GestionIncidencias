@@ -467,7 +467,8 @@ public class App extends Application {
         Button cancelar = new Button("Cancelar");
         cancelar.setOnAction(e -> stage.close());
 
-        HBox filaCampos = new HBox(10, new Label("Nombre:"), txtNombre, new Label("Estado:"), comboEstado, new Label("Prioridad:"), comboPrioridad);
+        HBox filaCampos = new HBox(10, new Label("Nombre:"), txtNombre, new Label("Estado:"), comboEstado,
+                new Label("Prioridad:"), comboPrioridad);
         filaCampos.setAlignment(Pos.CENTER_LEFT);
 
         HBox botones = new HBox(10, guardar, cancelar);
@@ -655,14 +656,25 @@ public class App extends Application {
 
     private void papelera(Stage stage) {
         listaBorrados.setItems(borrados);
+
         Button vaciarPapelera = new Button("Vaciar");
         Button eliminar1 = new Button("Eliminar incidencia");
         Button restaurarTodo = new Button("Restaurar todas");
         Button restaurar1 = new Button("Restaurar incidencia");
         Button salir = new Button("Salir");
+
         VBox botonesPapelera = new VBox(
                 vaciarPapelera, eliminar1, restaurarTodo, restaurar1, salir);
         HBox papelera = new HBox(5, listaBorrados, botonesPapelera);
+        papelera.setPadding(new Insets(20));
+
+        Scene scene = new Scene(papelera, 800, 600);
+        stage.setTitle("Papelera de incidencias.");
+        stage.setResizable(false);
+        stage.setScene(scene);
+        stage.show();
+
+
     }
 
     // ======================= MENSAJES Y CONTADORES =======================
