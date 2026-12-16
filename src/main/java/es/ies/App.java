@@ -29,6 +29,7 @@ import javafx.stage.Stage;
 public class App extends Application {
 
     // Controles de la cabecera y de los formularios
+    private ComboBox<String> comboOrdenarFecha;
     private ComboBox<String> comboFiltrar;
     private TextField campoTexto;
     private TextField cuadroBusqueda;
@@ -66,6 +67,11 @@ public class App extends Application {
         Region regionHeader = new Region();
         HBox.setHgrow(regionHeader, Priority.ALWAYS);
 
+        comboOrdenarFecha = new ComboBox<>();
+        comboOrdenarFecha.getItems().addAll("Más recientes primero", "Más antiguas primero");
+        comboOrdenarFecha.setPromptText("Ordenar por fecha");
+        comboOrdenarFecha.setOnAction(e -> ordenarPorFecha());
+
         comboFiltrar = new ComboBox<>();
         comboFiltrar.getItems().addAll("Abierta", "En proceso", "Resuelta", "Todas");
         comboFiltrar.setPromptText("Filtrar por estado");
@@ -76,7 +82,7 @@ public class App extends Application {
         cuadroBusqueda.setPrefWidth(300);
         cuadroBusqueda.setOnKeyPressed(e -> buscarPorTexto());
 
-        HBox header = new HBox(30, titulo, regionHeader, comboFiltrar, cuadroBusqueda);
+        HBox header = new HBox(30, titulo, regionHeader, comboOrdenarFecha, comboFiltrar, cuadroBusqueda);
         header.setAlignment(Pos.CENTER);
 
         // ---------- Formulario rápido para añadir incidencias ----------
@@ -109,11 +115,11 @@ public class App extends Application {
 
         incidencias = FXCollections.observableArrayList();
         incidencias.add(new Incidencia("Error al iniciar sesión", "No se puede inicar seisón por motivos deconocidos",
-                "Abierta", "Alta"));
+                "Abierta", "Alta", LocalDate.of(2024, 6, 1)));
         incidencias.add(new Incidencia("No carga la página principal",
-                "La página principal del programa no carga y no sabemos por qué", "En proceso", "Media"));
+                "La página principal del programa no carga y no sabemos por qué", "En proceso", "Media", LocalDate.of(2025, 11, 1)));
         incidencias.add(
-                new Incidencia("Error al guardar", "Al guardar aparecía una ventana de error", "Resuelta", "Baja"));
+                new Incidencia("Error al guardar", "Al guardar aparecía una ventana de error", "Resuelta", "Baja", LocalDate.of(2023, 11, 30)));
 
         listaIncidencias = new TableView<>(incidencias);
         listaIncidencias.setStyle("-fx-font-size: 18px;");
@@ -500,6 +506,20 @@ public class App extends Application {
         }
 
         listaIncidencias.setItems(resultados);
+    }
+
+    private void ordenarPorFecha() {
+        String ordenSeleccionado = comboOrdenarFecha.getValue();
+        if (ordenSeleccionado == null)
+            return;
+
+        if (ordenSeleccionado.equals("Más recientes primero")) {
+            incidencias.sort((a, b) -> b.getFecha().compareTo(a.getFecha()));
+        } else {
+            incidencias.sort((a, b) -> a.getFecha().compareTo(b.getFecha()));
+        }
+
+        listaIncidencias.refresh();
     }
 
     // Muestra solo las incidencias del estado elegido en el ComboBox ("Todas" las
