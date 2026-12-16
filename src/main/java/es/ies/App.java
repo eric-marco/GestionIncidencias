@@ -66,7 +66,7 @@ public class App extends Application {
 
         // ---------- Cabecera: título, filtro por estado y buscador ----------
         Label titulo = new Label("Gestión de Incidencias");
-        titulo.setStyle("-fx-font-size: 34px; -fx-font-weight: bold;");
+        titulo.setStyle("-fx-font-size: 30px; -fx-font-weight: bold;");
 
         Region regionHeader = new Region();
         HBox.setHgrow(regionHeader, Priority.ALWAYS);
@@ -98,12 +98,13 @@ public class App extends Application {
 
         botonAñadir = new Button("Añadir incidencia");
         botonAñadir.setDefaultButton(true);
-        botonAñadir.setPrefHeight(30);
+        botonAñadir.setPrefHeight(40);
         botonAñadir.setPrefWidth(130);
         botonAñadir.setOnAction(e -> aniadirIncidencia(new Stage()));
+        botonAñadir.setStyle("-fx-font-weight: bold;");
 
         Label nuevaIncidencia = new Label("Nueva incidencia:");
-        nuevaIncidencia.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+        nuevaIncidencia.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
         HBox formulario = new HBox(10,
                 nuevaIncidencia,
@@ -129,6 +130,7 @@ public class App extends Application {
 
         listaIncidencias = new TableView<>(incidencias);
         listaIncidencias.setStyle("-fx-font-size: 18px;");
+        listaIncidencias.setPrefHeight(350);
 
         // Ajusta automáticamente el ancho de las columnas para ocupar todo el ancho de
         // la tabla
