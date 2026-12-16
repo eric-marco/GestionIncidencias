@@ -657,7 +657,9 @@ public class App extends Application {
     // ==================================PAPELERA================================
 
     private void papelera(Stage stage) {
-        listaBorrados.setItems(borrados);
+        if (borrados != null) {
+            listaBorrados.setItems(borrados);
+        }
 
         Button vaciarPapelera = new Button("Vaciar");
         Button eliminar1 = new Button("Eliminar incidencia");
@@ -667,11 +669,13 @@ public class App extends Application {
 
         VBox botonesPapelera = new VBox(
                 vaciarPapelera, eliminar1, restaurarTodo, restaurar1, salir);
-        HBox papelera = new HBox(5, listaBorrados, botonesPapelera);
+        HBox papelera = new HBox(5, listaBorrados,
+                botonesPapelera);
         papelera.setPadding(new Insets(20));
         papelera.setStyle("-fx-background-color: #DCE6F1");
 
-        Scene scene = new Scene(papelera, 800, 600);
+        Scene scene = new Scene(papelera, 800,
+                600);
         stage.setTitle("Papelera de incidencias.");
         stage.setResizable(false);
         stage.setScene(scene);
