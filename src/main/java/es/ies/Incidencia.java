@@ -18,6 +18,15 @@ public class Incidencia {
         setFecha(LocalDate.now());
     }
 
+    public Incidencia(String nom, String descr, String est, String prioridad, LocalDate fecha) {
+        setNombre(nom);
+        setDescripcion(descr);
+        setEstado(est);
+        setPrioridad(prioridad);
+        setFecha(fecha);
+    }
+
+
     public String getNombre() {
         return this.nombre;
     }
