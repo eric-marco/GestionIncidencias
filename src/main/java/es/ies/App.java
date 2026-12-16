@@ -432,10 +432,87 @@ public class App extends Application {
     // ======================= EDITAR INCIDENCIAS =======================
 
     public void editarIncidencia(Stage stage, int i) {
-        if (i < 0) {
+        if (i < 0 || i >= incidencias.size()) {
             mostrarError("Selecciona una incidencia\n para poder editarla.");
             return;
         }
+
+        Incidencia inc = incidencias.get(i);
+
+        TextField txtNombre = new TextField(inc.getNombre());
+        txtNombre.setPrefWidth(350);
+
+        ComboBox<String> comboEstado = new ComboBox<>();
+        comboEstado.getItems().addAll("Abierta", "En proceso", "Resuelta");
+        comboEstado.setValue(inc.getEstado());
+
+        ComboBox<String> comboPrioridad = new ComboBox<>();
+        comboPrioridad.getItems().addAll("Alta", "Media", "Baja");
+        comboPrioridad.setValue(inc.getPrioridad());
+
+        TextArea txtDescripcion = new TextArea(inc.getDescripcion());
+        txtDescripcion.setPrefRowCount(6);
+        txtDescripcion.setWrapText(true);
+
+        Button guardar = new Button("Guardar");
+        guardar.setDefaultButton(true);
+        guardar.setOnAction(e -> confirmarEditar(
+                inc,
+                txtNombre.getText(),
+                txtDescripcion.getText(),
+                comboEstado.getValue(),
+                comboPrioridad.getValue(),
+                stage));
+
+        Button cancelar = new Button("Cancelar");
+        cancelar.setOnAction(e -> stage.close());
+
+        HBox filaCampos = new HBox(10, new Label("Nombre:"), txtNombre, new Label("Estado:"), comboEstado, new Label("Prioridad:"), comboPrioridad);
+        filaCampos.setAlignment(Pos.CENTER_LEFT);
+
+        HBox botones = new HBox(10, guardar, cancelar);
+        botones.setAlignment(Pos.CENTER);
+
+        VBox formEditar = new VBox(12,
+                filaCampos,
+                new Label("Descripción:"),
+                txtDescripcion,
+                botones);
+        formEditar.setPadding(new Insets(20));
+        formEditar.setStyle("-fx-background-color: #E8EDF5;");
+
+        stage.setTitle("Editar incidencia");
+        stage.setScene(new Scene(formEditar, 850, 350));
+        stage.setResizable(false);
+        stage.show();
+    }
+
+    private void confirmarEditar(Incidencia inc, String nom, String desc, String estado, String prioridad,
+            Stage stage) {
+        String nombreLimpio = (nom == null) ? "" : nom.trim();
+
+        if (nombreLimpio.isEmpty()) {
+            mostrarError("Pon un nombre a la incidencia.");
+            return;
+        }
+        if (estado == null) {
+            mostrarError("Selecciona un estado para la incidencia.");
+            return;
+        }
+        if (prioridad == null) {
+            mostrarError("Selecciona una prioridad para la incidencia.");
+            return;
+        }
+
+        inc.setNombre(nombreLimpio);
+        inc.setDescripcion(desc);
+        inc.setEstado(estado);
+        inc.setPrioridad(prioridad);
+
+        listaIncidencias.refresh();
+        actualizarContadores();
+        mostrarMensaje("Se ha editado la incidencia.");
+        stage.close();
     }
 
     // ======================= CONSULTAR, BUSCAR Y FILTRAR =======================
