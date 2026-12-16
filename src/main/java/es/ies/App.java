@@ -33,6 +33,8 @@ public class App extends Application {
     private TextField campoTexto;
     private TextField cuadroBusqueda;
     private TextField ponerNombre;
+    private ComboBox<String> comboEstado;
+    private ComboBox<String> comboPrioridad;
     private TextArea ponerDescripcion;
     private Button botonAñadir;
 
@@ -271,11 +273,11 @@ public class App extends Application {
         // nombre distinto
         // a la incidencia despues de poner el nombre en el TextField campotexto
 
-        ComboBox<String> comboEstado = new ComboBox<>();
+        comboEstado = new ComboBox<>();
         comboEstado.getItems().addAll("Abierta", "En proceso", "Resuelta");
         comboEstado.setPromptText("Estado");
 
-        ComboBox<String> comboPrioridad = new ComboBox<>();
+        comboPrioridad = new ComboBox<>();
         comboPrioridad.getItems().addAll("Alta", "Media", "Baja");
         comboPrioridad.setPromptText("Prioridad");
 
@@ -335,18 +337,27 @@ public class App extends Application {
     // Comprueba que hay nombre; si lo hay, crea la incidencia y la añade a la lista
     private void confirmarAniadir(String nom, String desc, String estado, String prioridad, Stage stage) {
 
-        if (nom.trim().equals("") || nom == null) {
+        if (nom != null && estado != null && prioridad != null) {
 
-            mostrarError("No se puede añadir\n" + "una incidencia sin nombre");
-
-        } else {
             incidencias.add(new Incidencia(nom, desc, estado, prioridad));
             listaIncidencias.setItems(incidencias);
             mostrarMensaje("Se ha añadido la incidencia.");
+            actualizarContadores();
+            stage.close();
 
+        } else {
+            if (nom == null || nom.trim().equals("")) {
+                ponerNombre.setStyle("-fx-border-color:red;" + "-fx-background-color:#ffb8c9;" + "-fx-text-fill: red;");
+            }
+            if (estado == null) {
+                comboEstado.setStyle("-fx-border-color:red;" + "-fx-background-color:#ffb8c9;" + "-fx-text-fill: red;");
+            }
+            if (prioridad == null) {
+                comboPrioridad
+                        .setStyle("-fx-border-color:red;" + "-fx-background-color:#ffb8c9;" + "-fx-text-fill: red;");
+            }
         }
-        actualizarContadores();
-        stage.close();
+
     }
 
     // ======================= BORRAR INCIDENCIAS =======================
@@ -533,6 +544,7 @@ public class App extends Application {
             mostrarMensaje("Se ha marcado la incidencia\n" + "como resuelta.");
         }
         actualizarContadores();
+        listaIncidencias.refresh();
     }
 
     // ======================= MENSAJES Y CONTADORES =======================
