@@ -676,7 +676,6 @@ public class App extends Application {
         stage.setScene(scene);
         stage.show();
 
-
     }
 
     // ======================= MENSAJES Y CONTADORES =======================
