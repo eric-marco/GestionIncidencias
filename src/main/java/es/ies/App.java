@@ -669,6 +669,7 @@ public class App extends Application {
                 vaciarPapelera, eliminar1, restaurarTodo, restaurar1, salir);
         HBox papelera = new HBox(5, listaBorrados, botonesPapelera);
         papelera.setPadding(new Insets(20));
+        papelera.setStyle("-fx-background-color: #DCE6F1");
 
         Scene scene = new Scene(papelera, 800, 600);
         stage.setTitle("Papelera de incidencias.");
