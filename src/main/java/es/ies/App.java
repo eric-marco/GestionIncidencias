@@ -411,13 +411,72 @@ public class App extends Application {
         }
     }
 
-    // ======================= EDITAR INCIDENCIAS =======================
+// ======================= EDITAR INCIDENCIAS =======================
 
     public void editarIncidencia(Stage stage, int i) {
         if (i < 0) {
             mostrarError("Selecciona una incidencia\n para poder editarla.");
             return;
         }
+
+        Incidencia inc = incidencias.get(i);
+
+        TextField txtNombre = new TextField(inc.getNombre());
+        txtNombre.setPrefWidth(350);
+
+        ComboBox<String> comboEstado = new ComboBox<>();
+        comboEstado.getItems().addAll("Abierta", "En proceso", "Resuelta");
+        comboEstado.setValue(inc.getEstado());
+
+        ComboBox<String> comboPrioridad = new ComboBox<>();
+        comboPrioridad.getItems().addAll("Alta", "Media", "Baja");
+        comboPrioridad.setValue(inc.getPrioridad());
+
+        TextArea txtDescripcion = new TextArea(inc.getDescripcion());
+        txtDescripcion.setPrefRowCount(6);
+        txtDescripcion.setWrapText(true);
+
+        Button guardar = new Button("Guardar");
+        guardar.setDefaultButton(true);
+        guardar.setOnAction(e -> {
+            if (txtNombre.getText().trim().isEmpty()) {
+                mostrarError("Pon un nombre a la incidencia.");
+                return;
+            }
+            inc.setNombre(txtNombre.getText().trim());
+            inc.setDescripcion(txtDescripcion.getText());
+            inc.setEstado(comboEstado.getValue());
+            inc.setPrioridad(comboPrioridad.getValue());
+            // La fecha no se toca
+
+            listaIncidencias.refresh();
+            actualizarContadores();
+            stage.close();
+            mostrarMensaje("Incidencia actualizada.");
+        });
+
+        Button cancelar = new Button("Cancelar");
+        cancelar.setOnAction(e -> stage.close());
+
+        HBox filaCampos = new HBox(10, new Label("Nombre:"), txtNombre, comboEstado, comboPrioridad);
+        filaCampos.setAlignment(Pos.CENTER_LEFT);
+
+        HBox botones = new HBox(10, guardar, cancelar);
+        botones.setAlignment(Pos.CENTER);
+
+        VBox formEditar = new VBox(12,
+                new Label("Fecha: " + inc.getFecha()),
+                filaCampos,
+                new Label("Descripción:"),
+                txtDescripcion,
+                botones);
+        formEditar.setPadding(new Insets(20));
+        formEditar.setStyle("-fx-background-color: #E8EDF5;");
+
+        stage.setTitle("Editar incidencia");
+        stage.setScene(new Scene(formEditar, 850, 350));
+        stage.setResizable(false);
+        stage.show();
     }
 
     // ======================= CONSULTAR, BUSCAR Y FILTRAR =======================
