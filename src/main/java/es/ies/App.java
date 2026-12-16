@@ -34,6 +34,8 @@ public class App extends Application {
     private TextField campoTexto;
     private TextField cuadroBusqueda;
     private TextField ponerNombre;
+    private ComboBox<String> comboEstado;
+    private ComboBox<String> comboPrioridad;
     private TextArea ponerDescripcion;
     private Button botonAñadir;
 
@@ -117,9 +119,11 @@ public class App extends Application {
         incidencias.add(new Incidencia("Error al iniciar sesión", "No se puede inicar seisón por motivos deconocidos",
                 "Abierta", "Alta", LocalDate.of(2024, 6, 1)));
         incidencias.add(new Incidencia("No carga la página principal",
-                "La página principal del programa no carga y no sabemos por qué", "En proceso", "Media", LocalDate.of(2025, 11, 1)));
+                "La página principal del programa no carga y no sabemos por qué", "En proceso", "Media",
+                LocalDate.of(2025, 11, 1)));
         incidencias.add(
-                new Incidencia("Error al guardar", "Al guardar aparecía una ventana de error", "Resuelta", "Baja", LocalDate.of(2023, 11, 30)));
+                new Incidencia("Error al guardar", "Al guardar aparecía una ventana de error", "Resuelta", "Baja",
+                        LocalDate.of(2023, 11, 30)));
 
         listaIncidencias = new TableView<>(incidencias);
         listaIncidencias.setStyle("-fx-font-size: 18px;");
@@ -277,11 +281,11 @@ public class App extends Application {
         // nombre distinto
         // a la incidencia despues de poner el nombre en el TextField campotexto
 
-        ComboBox<String> comboEstado = new ComboBox<>();
+        comboEstado = new ComboBox<>();
         comboEstado.getItems().addAll("Abierta", "En proceso", "Resuelta");
         comboEstado.setPromptText("Estado");
 
-        ComboBox<String> comboPrioridad = new ComboBox<>();
+        comboPrioridad = new ComboBox<>();
         comboPrioridad.getItems().addAll("Alta", "Media", "Baja");
         comboPrioridad.setPromptText("Prioridad");
 
@@ -341,18 +345,27 @@ public class App extends Application {
     // Comprueba que hay nombre; si lo hay, crea la incidencia y la añade a la lista
     private void confirmarAniadir(String nom, String desc, String estado, String prioridad, Stage stage) {
 
-        if (nom.trim().equals("") || nom == null) {
+        if (nom != null && estado != null && prioridad != null) {
 
-            mostrarError("No se puede añadir\n" + "una incidencia sin nombre");
-
-        } else {
             incidencias.add(new Incidencia(nom, desc, estado, prioridad));
             listaIncidencias.setItems(incidencias);
             mostrarMensaje("Se ha añadido la incidencia.");
+            actualizarContadores();
+            stage.close();
 
+        } else {
+            if (nom == null || nom.trim().equals("")) {
+                ponerNombre.setStyle("-fx-border-color:red;" + "-fx-background-color:#ffb8c9;" + "-fx-text-fill: red;");
+            }
+            if (estado == null) {
+                comboEstado.setStyle("-fx-border-color:red;" + "-fx-background-color:#ffb8c9;" + "-fx-text-fill: red;");
+            }
+            if (prioridad == null) {
+                comboPrioridad
+                        .setStyle("-fx-border-color:red;" + "-fx-background-color:#ffb8c9;" + "-fx-text-fill: red;");
+            }
         }
-        actualizarContadores();
-        stage.close();
+
     }
 
     // ======================= BORRAR INCIDENCIAS =======================
@@ -411,10 +424,10 @@ public class App extends Application {
         }
     }
 
-// ======================= EDITAR INCIDENCIAS =======================
+    // ======================= EDITAR INCIDENCIAS =======================
 
     public void editarIncidencia(Stage stage, int i) {
-        if (i < 0) {
+        if (i < 0 || i >= incidencias.size()) {
             mostrarError("Selecciona una incidencia\n para poder editarla.");
             return;
         }
@@ -438,34 +451,24 @@ public class App extends Application {
 
         Button guardar = new Button("Guardar");
         guardar.setDefaultButton(true);
-        guardar.setOnAction(e -> {
-            if (txtNombre.getText().trim().isEmpty()) {
-                mostrarError("Pon un nombre a la incidencia.");
-                return;
-            }
-            inc.setNombre(txtNombre.getText().trim());
-            inc.setDescripcion(txtDescripcion.getText());
-            inc.setEstado(comboEstado.getValue());
-            inc.setPrioridad(comboPrioridad.getValue());
-            // La fecha no se toca
-
-            listaIncidencias.refresh();
-            actualizarContadores();
-            stage.close();
-            mostrarMensaje("Incidencia actualizada.");
-        });
+        guardar.setOnAction(e -> confirmarEditar(
+                inc,
+                txtNombre.getText(),
+                txtDescripcion.getText(),
+                comboEstado.getValue(),
+                comboPrioridad.getValue(),
+                stage));
 
         Button cancelar = new Button("Cancelar");
         cancelar.setOnAction(e -> stage.close());
 
-        HBox filaCampos = new HBox(10, new Label("Nombre:"), txtNombre, comboEstado, comboPrioridad);
+        HBox filaCampos = new HBox(10, new Label("Nombre:"), txtNombre, new Label("Estado:"), comboEstado, new Label("Prioridad:"), comboPrioridad);
         filaCampos.setAlignment(Pos.CENTER_LEFT);
 
         HBox botones = new HBox(10, guardar, cancelar);
         botones.setAlignment(Pos.CENTER);
 
         VBox formEditar = new VBox(12,
-                new Label("Fecha: " + inc.getFecha()),
                 filaCampos,
                 new Label("Descripción:"),
                 txtDescripcion,
@@ -477,6 +480,34 @@ public class App extends Application {
         stage.setScene(new Scene(formEditar, 850, 350));
         stage.setResizable(false);
         stage.show();
+    }
+
+    private void confirmarEditar(Incidencia inc, String nom, String desc, String estado, String prioridad,
+            Stage stage) {
+        String nombreLimpio = (nom == null) ? "" : nom.trim();
+
+        if (nombreLimpio.isEmpty()) {
+            mostrarError("Pon un nombre a la incidencia.");
+            return;
+        }
+        if (estado == null) {
+            mostrarError("Selecciona un estado para la incidencia.");
+            return;
+        }
+        if (prioridad == null) {
+            mostrarError("Selecciona una prioridad para la incidencia.");
+            return;
+        }
+
+        inc.setNombre(nombreLimpio);
+        inc.setDescripcion(desc);
+        inc.setEstado(estado);
+        inc.setPrioridad(prioridad);
+
+        listaIncidencias.refresh();
+        actualizarContadores();
+        mostrarMensaje("Se ha editado la incidencia.");
+        stage.close();
     }
 
     // ======================= CONSULTAR, BUSCAR Y FILTRAR =======================
