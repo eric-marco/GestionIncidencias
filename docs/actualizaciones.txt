@@ -10,4 +10,4 @@
 
 - Marcar resuelta
 - Prioridad
--
+- En la ventana de añadir incidencia no mostramos de que trata cada comboBox

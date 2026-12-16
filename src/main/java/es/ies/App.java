@@ -1,5 +1,6 @@
 package es.ies;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import javafx.application.Application;
@@ -13,10 +14,11 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -35,12 +37,14 @@ public class App extends Application {
     private Button botonAñadir;
 
     // Lista de incidencias y botones de acción
-    private ListView<Incidencia> listaIncidencias;
+    private TableView<Incidencia> listaIncidencias;
     private ObservableList<Incidencia> incidencias;
     private Button consultarDatos;
-    private Button cambiarEstado;
+    private Button editarIncidencia;
     private Button limpiarResueltas;
     private Button eliminarIncidencia;
+    private Button marcarResueltas;
+    private Button papelera;
 
     // Contadores y notificaciones
     private Label contIncidencias;
@@ -57,7 +61,7 @@ public class App extends Application {
 
         // ---------- Cabecera: título, filtro por estado y buscador ----------
         Label titulo = new Label("Gestión de Incidencias");
-        titulo.setStyle("-fx-font-size: 30px; -fx-font-weight: bold;");
+        titulo.setStyle("-fx-font-size: 34px; -fx-font-weight: bold;");
 
         Region regionHeader = new Region();
         HBox.setHgrow(regionHeader, Priority.ALWAYS);
@@ -78,15 +82,21 @@ public class App extends Application {
         // ---------- Formulario rápido para añadir incidencias ----------
         campoTexto = new TextField();
         campoTexto.setPromptText("Ingrese el nombre de la incidencia");
+        campoTexto.setPrefHeight(30);
 
         HBox.setHgrow(campoTexto, Priority.ALWAYS);
 
-        botonAñadir = new Button("Añadir tarea");
+        botonAñadir = new Button("Añadir incidencia");
         botonAñadir.setDefaultButton(true);
+        botonAñadir.setPrefHeight(30);
+        botonAñadir.setPrefWidth(130);
         botonAñadir.setOnAction(e -> aniadirIncidencia(new Stage()));
 
+        Label nuevaIncidencia = new Label("Nueva incidencia:");
+        nuevaIncidencia.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+
         HBox formulario = new HBox(10,
-                new Label("Nueva incidencia:"),
+                nuevaIncidencia,
                 campoTexto,
                 botonAñadir);
 
@@ -99,48 +109,76 @@ public class App extends Application {
 
         incidencias = FXCollections.observableArrayList();
         incidencias.add(new Incidencia("Error al iniciar sesión", "No se puede inicar seisón por motivos deconocidos",
-                "Abierta"));
+                "Abierta", "Alta"));
         incidencias.add(new Incidencia("No carga la página principal",
-                "La página principal del programa no carga y no sabemos por qué", "En proceso"));
-        incidencias.add(new Incidencia("Error al guardar", "Al guardar aparecía una ventana de error", "Resuelta"));
+                "La página principal del programa no carga y no sabemos por qué", "En proceso", "Media"));
+        incidencias.add(
+                new Incidencia("Error al guardar", "Al guardar aparecía una ventana de error", "Resuelta", "Baja"));
 
-        listaIncidencias = new ListView<>(incidencias);
-        listaIncidencias.setPrefHeight(300);
-        listaIncidencias.setPrefWidth(800);
+        listaIncidencias = new TableView<>(incidencias);
+        listaIncidencias.setStyle("-fx-font-size: 18px;");
 
-        // Cada fila de la lista se muestra como "[Estado] Nombre"
-        listaIncidencias.setCellFactory(param -> new ListCell<Incidencia>() {
-            @Override
-            protected void updateItem(Incidencia incidencia, boolean vacio) {
-                super.updateItem(incidencia, vacio);
+        // Ajusta automáticamente el ancho de las columnas para ocupar todo el ancho de
+        // la tabla
+        listaIncidencias.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-                if (vacio || incidencia == null) {
-                    setText(null);
-                } else {
-                    setText("[" + incidencia.getEstado() + "] " + incidencia.getNombre());
-                }
-            }
-        });
+        // Columna "Nombre": lee getNombre() de cada Incidencia
+        TableColumn<Incidencia, String> columnaNombre = new TableColumn<>("Nombre");
+        columnaNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        columnaNombre.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
+        listaIncidencias.getColumns().add(columnaNombre);
+
+        // Columna "Estado": lee getEstado() de cada Incidencia
+        TableColumn<Incidencia, String> columnaEstado = new TableColumn<>("Estado");
+        columnaEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        columnaEstado.setPrefWidth(40);
+        columnaEstado.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
+        listaIncidencias.getColumns().add(columnaEstado);
+
+        // Columna "Prioridad": lee getPrioridad() de cada Incidencia
+        TableColumn<Incidencia, String> columnaPrioridad = new TableColumn<>("Prioridad");
+        columnaPrioridad.setCellValueFactory(new PropertyValueFactory<>("prioridad"));
+        columnaPrioridad.setPrefWidth(40);
+        columnaPrioridad.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
+        listaIncidencias.getColumns().add(columnaPrioridad);
+
+        // Columna "Fecha": lee getFecha() de cada Incidencia
+        TableColumn<Incidencia, LocalDate> columnaFecha = new TableColumn<>("Fecha");
+        columnaFecha.setCellValueFactory(new PropertyValueFactory<>("fecha"));
+        columnaFecha.setPrefWidth(40);
+        columnaFecha.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
+        listaIncidencias.getColumns().add(columnaFecha);
 
         // ---------- Botones de acción (a la derecha de la lista) ----------
+
+        Label icono = new Label("\uD83D\uDDD1");
+        icono.setStyle("-fx-font-size: 18px;");
+
         VBox botonesAccion = new VBox(30,
                 consultarDatos = new Button("Consultar datos"),
-                cambiarEstado = new Button("Cambiar estado"),
+                editarIncidencia = new Button("Editar incidencia"),
                 limpiarResueltas = new Button("Limpiar resueltas"),
-                eliminarIncidencia = new Button("Eliminar incidencia"));
+                eliminarIncidencia = new Button("Eliminar incidencia"),
+                marcarResueltas = new Button("Marcar resuelta ✔"),
+                papelera = new Button("Papelera", icono));
 
-        consultarDatos.setPrefSize(130, 50);
         consultarDatos.setOnAction(
                 e -> consultarInformacion(new Stage(), listaIncidencias.getSelectionModel().getSelectedIndex()));
 
-        cambiarEstado.setPrefSize(130, 50);
-        cambiarEstado.setOnAction(e -> cambiarEstado(new Stage()));
+        editarIncidencia.setOnAction(
+                e -> editarIncidencia(new Stage(), listaIncidencias.getSelectionModel().getSelectedIndex()));
 
-        limpiarResueltas.setPrefSize(130, 50);
         limpiarResueltas.setOnAction(e -> limpiarRes());
 
-        eliminarIncidencia.setPrefSize(130, 50);
         eliminarIncidencia.setOnAction(e -> borrar(listaIncidencias.getSelectionModel().getSelectedIndex(), 1));
+
+        marcarResueltas.setOnAction(
+                e -> marcarResuelta(listaIncidencias.getSelectionModel().getSelectedIndex()));
+
+        for (Button b : new Button[] { consultarDatos, editarIncidencia, limpiarResueltas, eliminarIncidencia,
+                marcarResueltas, papelera }) {
+            b.setPrefSize(130, 30);
+        }
 
         botonesAccion.setAlignment(Pos.CENTER);
         HBox.setHgrow(listaIncidencias, Priority.ALWAYS);
@@ -211,7 +249,7 @@ public class App extends Application {
         // 16. Permitimos que la lista crezca verticalmente si crece la ventana
         VBox.setVgrow(listaIncidencias, Priority.ALWAYS);
 
-        Scene scene = new Scene(raiz, 1000, 500);
+        Scene scene = new Scene(raiz, 1100, 600);
         stage.setTitle("Gestor de incidencias"); // Le pongo título a la ventana
         stage.setResizable(false);
         stage.setScene(scene); // Asigno el contenido (scene) a la ventana (stage)
@@ -235,15 +273,21 @@ public class App extends Application {
 
         ComboBox<String> comboEstado = new ComboBox<>();
         comboEstado.getItems().addAll("Abierta", "En proceso", "Resuelta");
-        comboEstado.setValue("Abierta");
+        comboEstado.setPromptText("Estado");
+
+        ComboBox<String> comboPrioridad = new ComboBox<>();
+        comboPrioridad.getItems().addAll("Alta", "Media", "Baja");
+        comboPrioridad.setPromptText("Prioridad");
 
         HBox nombreYestado = new HBox(30,
                 new Label("Nombre de la incidencia:"),
                 ponerNombre,
-                comboEstado);
+                comboEstado,
+                comboPrioridad);
+
         nombreYestado.setAlignment(Pos.CENTER);
 
-        // --- Descripción (el GridPane deja que el TextArea ocupe el espacio sobrante) ---
+        // --- Descripción (el GridPane deja que el TextArea ocupe el espacio sobrante)
         ponerDescripcion = new TextArea();
         ponerDescripcion.setPrefRowCount(10);
         ponerDescripcion.setWrapText(true);
@@ -262,6 +306,7 @@ public class App extends Application {
                 ponerNombre.getText(),
                 ponerDescripcion.getText(),
                 comboEstado.getValue(),
+                comboPrioridad.getValue(),
                 stage));
         aniadir.setDefaultButton(true);
         Button cancelar = new Button("Cancelar");
@@ -280,7 +325,7 @@ public class App extends Application {
         formIncidencia.setPadding(new Insets(20));
         formIncidencia.setStyle("-fx-background-color: #E8EDF5;");
 
-        Scene scene = new Scene(formIncidencia, 900, 350);
+        Scene scene = new Scene(formIncidencia, 1000, 400);
         stage.setTitle("Nueva incidencia");
         stage.setScene(scene);
         stage.setResizable(false); // Esto lo he buscado en intrnet que no estaba seguro de cómo se hacía
@@ -288,14 +333,14 @@ public class App extends Application {
     }
 
     // Comprueba que hay nombre; si lo hay, crea la incidencia y la añade a la lista
-    private void confirmarAniadir(String nom, String desc, String estado, Stage stage) {
+    private void confirmarAniadir(String nom, String desc, String estado, String prioridad, Stage stage) {
 
         if (nom.trim().equals("") || nom == null) {
 
             mostrarError("No se puede añadir\n" + "una incidencia sin nombre");
 
         } else {
-            incidencias.add(new Incidencia(nom, desc, estado));
+            incidencias.add(new Incidencia(nom, desc, estado, prioridad));
             listaIncidencias.setItems(incidencias);
             mostrarMensaje("Se ha añadido la incidencia.");
 
@@ -307,7 +352,8 @@ public class App extends Application {
     // ======================= BORRAR INCIDENCIAS =======================
 
     // Funciones para borrar incidencias
-    // llegada == 1: viene del botón (pide confirmación); llegada == 2: viene de "Limpiar resueltas"
+    // llegada == 1: viene del botón (pide confirmación); llegada == 2: viene de
+    // "Limpiar resueltas"
     public void borrar(int ind, int llegada) {
         boolean confirmar = false;
         if (llegada == 1) {
@@ -346,7 +392,8 @@ public class App extends Application {
         Optional respuesta = confirmacion.showAndWait();
         if (respuesta.isPresent() && respuesta.get() == ButtonType.YES) {
 
-            // Se recorre la lista y se borran las resueltas (ind-- porque al borrar se desplazan los índices)
+            // Se recorre la lista y se borran las resueltas (ind-- porque al borrar se
+            // desplazan los índices)
             for (int ind = 0; ind < incidencias.size(); ind++) {
                 Incidencia inc = incidencias.get(ind);
                 if (inc.getEstado().equals("Resuelta")) {
@@ -358,79 +405,13 @@ public class App extends Application {
         }
     }
 
-    // ======================= CAMBIAR ESTADO =======================
+    // ======================= EDITAR INCIDENCIAS =======================
 
-    // Funciones para cambiar el estado de una incidencia
-    public void cambiarEstado(Stage stage) {
-
-        // --- Incidencia seleccionada ---
-        int ind = listaIncidencias.getSelectionModel().getSelectedIndex();
-        if (ind < 0) {
-            mostrarError("Selecciona una incidencia\n para poder cambiar su estado.");
+    public void editarIncidencia(Stage stage, int i) {
+        if (i < 0) {
+            mostrarError("Selecciona una incidencia\n para poder editarla.");
+            return;
         }
-
-        // --- Selector del nuevo estado ---
-        ComboBox<String> comboEstado = new ComboBox<>();
-        comboEstado.getItems().addAll("Abierta", "En proceso", "Resuelta");
-        comboEstado.setValue(incidencias.get(ind).getEstado());
-        comboEstado.setStyle("-fx-font-size: 16px;");
-
-        // --- Etiquetas ---
-        Label mensajeEstadoActual = new Label("Estado actual de la incidencia: ");
-        Label estadoAntiguo = new Label(incidencias.get(ind).getEstado());
-        Label estadoNuevo = new Label("Nuevo estado de la incidencia:");
-
-        mensajeEstadoActual.setStyle("-fx-font-weight: bold; -fx-font-size: 16px;");
-        estadoAntiguo.setStyle("-fx-font-size: 16px;");
-        estadoNuevo.setStyle("-fx-font-weight: bold; -fx-font-size: 16px;");
-
-        // --- Zona de estados (actual a la izquierda, nuevo a la derecha) ---
-        HBox zonaEstadoAntiguo = new HBox(5,
-                mensajeEstadoActual,
-                estadoAntiguo);
-        zonaEstadoAntiguo.setAlignment(Pos.CENTER);
-
-        HBox zonaEstados = new HBox(20,
-                zonaEstadoAntiguo,
-                estadoNuevo,
-                comboEstado);
-        zonaEstados.setAlignment(Pos.CENTER);
-
-        // --- Botones ---
-        Button cambiar = new Button("Cambiar");
-        cambiar.setOnAction(e -> confirmarCambio(stage, comboEstado.getValue(), incidencias.get(ind).getEstado(), ind));
-        cambiar.setDefaultButton(true);
-        Button cancelar = new Button("Cancelar");
-        cancelar.setOnAction(e -> cancelar(stage));
-
-        HBox cambiarYcancelar = new HBox(10,
-                cambiar,
-                cancelar);
-        cambiarYcancelar.setAlignment(Pos.CENTER);
-
-        // --- Montaje de la ventana ---
-        VBox cambioEstado = new VBox(50, zonaEstados, cambiarYcancelar);
-        cambioEstado.setPadding(new Insets(60));
-        cambioEstado.setAlignment(Pos.CENTER);
-        cambioEstado.setStyle("-fx-background-color: #E8EDF5;");
-
-        Scene scene = new Scene(cambioEstado, 900, 220);
-        stage.setTitle("Cambiar estado de la incidencia");
-        stage.setScene(scene);
-        stage.setResizable(false);
-        stage.show();
-    }
-
-    private void confirmarCambio(Stage stage, String nEstado, String vEstado, int i) {
-        if (nEstado != vEstado) { // Esto está por si el ususario se le va y pone el mismo estado, así ahorramos
-                                  // recursos
-            incidencias.get(i).setEstado(nEstado);
-            listaIncidencias.setItems(incidencias);
-            actualizarContadores();
-
-        }
-        stage.close();
-        mostrarMensaje("Se ha cambiado el\n" + "estado de la incidencia.");
     }
 
     // ======================= CONSULTAR, BUSCAR Y FILTRAR =======================
@@ -456,6 +437,16 @@ public class App extends Application {
         textoEstado.setWrapText(true);
         HBox estadoYtexto = new HBox(10, estadoIncidencia, textoEstado);
 
+        Label prioridadIncidencia = new Label("Prioridad: ");
+        Label textoPrioridad = new Label(incidencias.get(i).getPrioridad());
+        textoPrioridad.setWrapText(true);
+        HBox prioridadYtexto = new HBox(10, prioridadIncidencia, textoPrioridad);
+
+        Label fechaIncidencia = new Label("Fecha: ");
+        Label textoFecha = new Label(incidencias.get(i).getFecha().toString());
+        textoFecha.setWrapText(true);
+        HBox fechaYtexto = new HBox(10, fechaIncidencia, textoFecha);
+
         // --- Estilos ---
         nombreIncidencia.setStyle("-fx-font-weight: bold; -fx-font-size: 16px;");
         textoNombre.setStyle("-fx-font-size: 16px;");
@@ -466,17 +457,26 @@ public class App extends Application {
         estadoIncidencia.setStyle("-fx-font-weight: bold; -fx-font-size: 16px;");
         textoEstado.setStyle("-fx-font-size: 16px;");
 
+        prioridadIncidencia.setStyle("-fx-font-weight: bold; -fx-font-size: 16px;");
+        textoPrioridad.setStyle("-fx-font-size: 16px;");
+
+        fechaIncidencia.setStyle("-fx-font-weight: bold; -fx-font-size: 16px;");
+        textoFecha.setStyle("-fx-font-size: 16px;");
+
         // --- Montaje de la ventana ---
         VBox informacion = new VBox(20,
                 nombreYtexto,
                 descripcionYtexto,
-                estadoYtexto);
+                estadoYtexto,
+                prioridadYtexto,
+                fechaYtexto);
+
         informacion.setPadding(new Insets(60));
         informacion.setAlignment(Pos.CENTER_LEFT);
         VBox.setVgrow(informacion, Priority.ALWAYS);
         informacion.setStyle("-fx-background-color: #E8EDF5;");
 
-        Scene scene = new Scene(informacion, 900, 220);
+        Scene scene = new Scene(informacion, 900, 250);
         stage.setTitle("Informacion de la incidencia");
         stage.setScene(scene);
         stage.sizeToScene();
@@ -502,7 +502,8 @@ public class App extends Application {
         listaIncidencias.setItems(resultados);
     }
 
-    // Muestra solo las incidencias del estado elegido en el ComboBox ("Todas" las muestra todas)
+    // Muestra solo las incidencias del estado elegido en el ComboBox ("Todas" las
+    // muestra todas)
     private void filtrar() {
 
         String estadoFiltrar = comboFiltrar.getValue();
@@ -519,6 +520,19 @@ public class App extends Application {
         }
 
         listaIncidencias.setItems(resultados);
+    }
+
+    // ======================= MARCAR RESUELTA =======================
+
+    private void marcarResuelta(int i) {
+        if (i < 0) {
+            mostrarError("Selecciona una incidencia\n para poder marcarla como resuelta.");
+        } else {
+            incidencias.get(i).setEstado("Resuelta");
+            listaIncidencias.setItems(incidencias);
+            mostrarMensaje("Se ha marcado la incidencia\n" + "como resuelta.");
+        }
+        actualizarContadores();
     }
 
     // ======================= MENSAJES Y CONTADORES =======================
