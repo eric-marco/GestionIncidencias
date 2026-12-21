@@ -119,6 +119,7 @@ public class App extends Application {
         // un ComboBox
 
         incidencias = FXCollections.observableArrayList();
+        
         incidencias.add(new Incidencia("Error al iniciar sesión", "No se puede inicar seisón por motivos deconocidos",
                 "Abierta", "Alta", LocalDate.of(2024, 6, 1)));
         incidencias.add(new Incidencia("No carga la página principal",
@@ -127,10 +128,18 @@ public class App extends Application {
         incidencias.add(
                 new Incidencia("Error al guardar", "Al guardar aparecía una ventana de error", "Resuelta", "Baja",
                         LocalDate.of(2023, 11, 30)));
+       
+        borrados = FXCollections.observableArrayList();
+
+        borrados.add(new Incidencia("Prueba de la papelera","Esta incidencia sirve para probar la papelera","Resuelta","Baja",LocalDate.now()));
 
         listaIncidencias = new TableView<>(incidencias);
         listaIncidencias.setStyle("-fx-font-size: 18px;");
         listaIncidencias.setPrefHeight(350);
+
+        listaBorrados = new TableView<>(incidencias);
+        listaBorrados.setStyle("-fx-font-size: 18px;");
+        listaBorrados.setPrefHeight(350);
 
         // Ajusta automáticamente el ancho de las columnas para ocupar todo el ancho de
         // la tabla
