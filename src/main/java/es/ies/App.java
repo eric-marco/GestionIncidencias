@@ -119,7 +119,7 @@ public class App extends Application {
         // un ComboBox
 
         incidencias = FXCollections.observableArrayList();
-        
+
         incidencias.add(new Incidencia("Error al iniciar sesión", "No se puede inicar seisón por motivos deconocidos",
                 "Abierta", "Alta", LocalDate.of(2024, 6, 1)));
         incidencias.add(new Incidencia("No carga la página principal",
@@ -128,18 +128,19 @@ public class App extends Application {
         incidencias.add(
                 new Incidencia("Error al guardar", "Al guardar aparecía una ventana de error", "Resuelta", "Baja",
                         LocalDate.of(2023, 11, 30)));
-       
+
         borrados = FXCollections.observableArrayList();
 
-        borrados.add(new Incidencia("Prueba de la papelera","Esta incidencia sirve para probar la papelera","Resuelta","Baja",LocalDate.now()));
+        borrados.add(new Incidencia("Prueba de la papelera", "Esta incidencia sirve para probar la papelera",
+                "Resuelta", "Baja", LocalDate.now()));
 
         listaIncidencias = new TableView<>(incidencias);
         listaIncidencias.setStyle("-fx-font-size: 18px;");
         listaIncidencias.setPrefHeight(350);
 
         listaBorrados = new TableView<>(incidencias);
-        listaBorrados.setStyle("-fx-font-size: 18px;");
-        listaBorrados.setPrefHeight(350);
+        listaBorrados.setStyle("-fx-font-size: 14px;");
+        listaBorrados.setPrefHeight(250);
 
         // Ajusta automáticamente el ancho de las columnas para ocupar todo el ancho de
         // la tabla
@@ -666,9 +667,35 @@ public class App extends Application {
     // ==================================PAPELERA================================
 
     private void papelera(Stage stage) {
-        if (borrados != null) {
-            listaBorrados.setItems(borrados);
-        }
+
+        listaBorrados.setItems(borrados);
+
+        // Columna "Nombre": lee getNombre() de cada Incidencia
+        TableColumn<Incidencia, String> columnaNombre = new TableColumn<>("Nombre");
+        columnaNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        columnaNombre.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
+        listaBorrados.getColumns().add(columnaNombre);
+
+        // Columna "Estado": lee getEstado() de cada Incidencia
+        TableColumn<Incidencia, String> columnaEstado = new TableColumn<>("Estado");
+        columnaEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        columnaEstado.setPrefWidth(40);
+        columnaEstado.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
+        listaBorrados.getColumns().add(columnaEstado);
+
+        // Columna "Prioridad": lee getPrioridad() de cada Incidencia
+        TableColumn<Incidencia, String> columnaPrioridad = new TableColumn<>("Prioridad");
+        columnaPrioridad.setCellValueFactory(new PropertyValueFactory<>("prioridad"));
+        columnaPrioridad.setPrefWidth(40);
+        columnaPrioridad.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
+        listaBorrados.getColumns().add(columnaPrioridad);
+
+        // Columna "Fecha": lee getFecha() de cada Incidencia
+        TableColumn<Incidencia, LocalDate> columnaFecha = new TableColumn<>("Fecha");
+        columnaFecha.setCellValueFactory(new PropertyValueFactory<>("fecha"));
+        columnaFecha.setPrefWidth(40);
+        columnaFecha.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
+        listaBorrados.getColumns().add(columnaFecha);
 
         Button vaciarPapelera = new Button("Vaciar");
         Button eliminar1 = new Button("Eliminar incidencia");
@@ -676,7 +703,11 @@ public class App extends Application {
         Button restaurar1 = new Button("Restaurar incidencia");
         Button salir = new Button("Salir");
 
-        VBox botonesPapelera = new VBox(
+        for (Button b : new Button[] { vaciarPapelera, eliminar1, restaurarTodo, restaurar1, salir }) {
+            b.setPrefSize(130, 30);
+        }
+
+        VBox botonesPapelera = new VBox(20,
                 vaciarPapelera, eliminar1, restaurarTodo, restaurar1, salir);
         HBox papelera = new HBox(5, listaBorrados,
                 botonesPapelera);
