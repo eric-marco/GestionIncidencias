@@ -146,6 +146,8 @@ public class App extends Application {
         // la tabla
         listaIncidencias.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
+        //----------------COLUMNAS DE LISTA DE INCIDENCIAS-------------
+
         // Columna "Nombre": lee getNombre() de cada Incidencia
         TableColumn<Incidencia, String> columnaNombre = new TableColumn<>("Nombre");
         columnaNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
@@ -172,6 +174,30 @@ public class App extends Application {
         columnaFecha.setPrefWidth(40);
         columnaFecha.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
         listaIncidencias.getColumns().add(columnaFecha);
+
+        //-----------------COLUMNAS DE LA LISTA DE BORRADOS----------------
+         // Columna "Nombre": lee getNombre() de cada Incidencia
+        columnaNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        columnaNombre.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
+        listaBorrados.getColumns().add(columnaNombre);
+
+        // Columna "Estado": lee getEstado() de cada Incidencia
+        columnaEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        columnaEstado.setPrefWidth(40);
+        columnaEstado.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
+        listaBorrados.getColumns().add(columnaEstado);
+
+        // Columna "Prioridad": lee getPrioridad() de cada Incidencia
+        columnaPrioridad.setCellValueFactory(new PropertyValueFactory<>("prioridad"));
+        columnaPrioridad.setPrefWidth(40);
+        columnaPrioridad.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
+        listaBorrados.getColumns().add(columnaPrioridad);
+
+        // Columna "Fecha": lee getFecha() de cada Incidencia
+        columnaFecha.setCellValueFactory(new PropertyValueFactory<>("fecha"));
+        columnaFecha.setPrefWidth(40);
+        columnaFecha.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
+        listaBorrados.getColumns().add(columnaFecha);
 
         // ---------- Botones de acción (a la derecha de la lista) ----------
 
@@ -669,33 +695,6 @@ public class App extends Application {
     private void papelera(Stage stage) {
 
         listaBorrados.setItems(borrados);
-
-        // Columna "Nombre": lee getNombre() de cada Incidencia
-        TableColumn<Incidencia, String> columnaNombre = new TableColumn<>("Nombre");
-        columnaNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
-        columnaNombre.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
-        listaBorrados.getColumns().add(columnaNombre);
-
-        // Columna "Estado": lee getEstado() de cada Incidencia
-        TableColumn<Incidencia, String> columnaEstado = new TableColumn<>("Estado");
-        columnaEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
-        columnaEstado.setPrefWidth(40);
-        columnaEstado.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
-        listaBorrados.getColumns().add(columnaEstado);
-
-        // Columna "Prioridad": lee getPrioridad() de cada Incidencia
-        TableColumn<Incidencia, String> columnaPrioridad = new TableColumn<>("Prioridad");
-        columnaPrioridad.setCellValueFactory(new PropertyValueFactory<>("prioridad"));
-        columnaPrioridad.setPrefWidth(40);
-        columnaPrioridad.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
-        listaBorrados.getColumns().add(columnaPrioridad);
-
-        // Columna "Fecha": lee getFecha() de cada Incidencia
-        TableColumn<Incidencia, LocalDate> columnaFecha = new TableColumn<>("Fecha");
-        columnaFecha.setCellValueFactory(new PropertyValueFactory<>("fecha"));
-        columnaFecha.setPrefWidth(40);
-        columnaFecha.setStyle("-fx-alignment: CENTER;"); // Centra el texto en la columna
-        listaBorrados.getColumns().add(columnaFecha);
 
         Button vaciarPapelera = new Button("Vaciar");
         Button eliminar1 = new Button("Eliminar incidencia");
